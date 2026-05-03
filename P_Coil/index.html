@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>MediSafe-IA</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f6ff; color: #1a3a5c; }
+
+  /* NAVBAR */
+  nav {
+    background: #102c6f;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #f5c518;
+    position: sticky; top: 0; z-index: 100;
+  }
+  nav .marca { color: white; font-size: 1.2rem; font-weight: 700; }
+  nav .marca span { color: #f5c518; }
+  nav ul { list-style: none; display: flex; gap: 28px; }
+  nav ul a { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.9rem; }
+  nav ul a:hover { color: #f5c518; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(160deg, #102c6f 55%, #5ba3d9 100%);
+    color: white; padding: 100px 40px;
+    text-align: center; min-height: 90vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+  }
+  .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 16px; }
+  .hero h1 span { color: #f5c518; }
+  .hero p { font-size: 1.05rem; opacity: 0.9; max-width: 560px; line-height: 1.8; margin-bottom: 40px; }
+  .badges { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 36px; }
+  .badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; }
+  .badge.amarillo { background: #f5c518; color: #1a3a5c; border: none; font-weight: 700; }
+  .btn-hero { background: #f5c518; color: #1a3a5c; border: none; padding: 14px 38px; border-radius: 8px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+  .btn-hero:hover { opacity: 0.9; }
+
+  /* SECCIONES */
+  .linea { width: 50px; height: 4px; background: #f5c518; border-radius: 2px; margin: 10px 0 30px; }
+
+  /* QUÉ ES */
+  .quees { background: white; padding: 80px 60px; text-align: center; }
+  .quees h2 { font-size: 1.8rem; color: #102c6f; }
+  .quees .intro { max-width: 640px; margin: 0 auto 50px; color: #555; line-height: 1.8; font-size: 0.95rem; }
+  .linea-c { width: 50px; height: 4px; background: #f5c518; border-radius: 2px; margin: 10px auto 30px; }
+  .tarjetas { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .tarjeta { background: white; border-radius: 14px; max-width: 240px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); overflow: hidden; }
+  .tarjeta img { width: 100%; height: 150px; object-fit: cover; }
+  .tarjeta .info { padding: 20px 18px; text-align: center; }
+  .tarjeta h3 { color: #102c6f; font-size: 1rem; margin-bottom: 8px; }
+  .tarjeta p { font-size: 0.83rem; color: #666; line-height: 1.6; }
+  .tag { display: inline-block; margin-top: 10px; background: #f5c518; color: #1a3a5c; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+
+  /* VALIDADOR */
+  .validador { background: #f0f6ff; padding: 80px 80px; }
+  .validador h2 { font-size: 1.8rem; color: #102c6f; }
+  .validador .intro { color: #555; font-size: 0.95rem; margin-bottom: 50px; line-height: 1.7; max-width: 600px; }
+  .seccion-form { margin-bottom: 40px; }
+  .seccion-form h3 { font-size: 0.9rem; color: #102c6f; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 2px solid #f5c518; }
+  .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 20px; }
+  .campo label { display: block; font-size: 0.85rem; font-weight: 600; color: #333; margin-bottom: 6px; }
+  .campo input, .campo select { width: 100%; padding: 10px 0; border: none; border-bottom: 2px solid #ccc; background: transparent; font-size: 0.95rem; color: #1a3a5c; outline: none; transition: border-color 0.2s; }
+  .campo input:focus, .campo select:focus { border-bottom-color: #102c6f; }
+  .btn-validar { margin-top: 30px; background: #102c6f; color: white; border: none; padding: 14px 40px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn-validar:hover { background: #1a4f8a; }
+  #resultado { margin-top: 40px; padding: 30px; border-radius: 10px; display: none; line-height: 1.8; }
+  .res-ok { background: #e9f7ef; border-left: 6px solid #27ae60; }
+  .res-warn { background: #fff8e1; border-left: 6px solid #f5c518; }
+  .res-error { background: #fdecea; border-left: 6px solid #e74c3c; }
+  #resultado h3 { font-size: 1.1rem; margin-bottom: 10px; }
+  #resultado p { font-size: 0.9rem; color: #444; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="marca">Medi<span>Safe</span>-IA</div>
+  <ul>
+    <li><a href="#hero">Inicio</a></li>
+    <li><a href="#quees">¿Qué es?</a></li>
+    <li><a href="#validador">Validador</a></li>
+    <li><a href="#">Proyecto COIL</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="badges">
+    <span class="badge">🇲🇽 Universidad La Salle México</span>
+    <span class="badge">🇨🇴 Alexander Von Humboldt</span>
+    <span class="badge amarillo">Proyecto COIL 2026</span>
+  </div>
+  <h1>Medi<span>Safe</span>-IA</h1>
+  <p>Sistema de validación de dosis basado en inteligencia artificial para la prevención de errores en la administración de medicamentos en hospitales de Colombia y México.</p>
+  <button class="btn-hero" onclick="document.getElementById('validador').scrollIntoView({behavior:'smooth'})">Comenzar validación →</button>
+</div>
+
+<!-- QUÉ ES -->
+<section class="quees" id="quees">
+  <h2>¿Qué es MediSafe-IA?</h2>
+  <div class="linea-c"></div>
+  <p class="intro">MediSafe-IA es un sistema de apoyo clínico basado en inteligencia artificial, diseñado para ayudar al personal de enfermería a verificar que la dosis de morfina intravenosa sea segura antes de administrarla. Su objetivo es reducir errores de medicación prevenibles que pueden poner en riesgo la vida del paciente.</p>
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <img src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=400&q=80" alt="Enfermera">
+      <div class="info">
+        <h3>Valida la dosis</h3>
+        <p>Calcula si la dosis prescrita es segura según el peso y condición del paciente.</p>
+        <span class="tag">Módulo M1</span>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <img src="https://images.unsplash.com/photo-1631815588090-d4bfec5b1ccb?w=400&q=80" alt="Medicamentos">
+      <div class="info">
+        <h3>Genera alertas</h3>
+        <p>Emite alertas en tiempo real si detecta sobredosis, subdosis o riesgo clínico.</p>
+        <span class="tag">Módulo M2</span>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&q=80" alt="Hospital">
+      <div class="info">
+        <h3>Registra eventos</h3>
+        <p>Documenta cada validación para garantizar trazabilidad y seguridad del proceso.</p>
+        <span class="tag">Módulo M5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALIDADOR -->
+<section class="validador" id="validador">
+  <h2>Validador de Dosis</h2>
+  <div class="linea"></div>
+  <p class="intro">Complete los datos del paciente y la prescripción para verificar si la dosis de morfina intravenosa es segura según los rangos clínicos establecidos.</p>
+
+  <div class="seccion-form">
+    <h3>Datos del paciente</h3>
+    <div class="fila">
+      <div class="campo"><label>Nombre(s)</label><input type="text" id="nombre" placeholder="Ej. María"></div>
+      <div class="campo"><label>Apellidos</label><input type="text" id="apellidos" placeholder="Ej. González López"></div>
+      <div class="campo"><label>Edad (años)</label><input type="number" id="edad" placeholder="Ej. 43"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label>Peso (kg)</label><input type="number" id="peso" placeholder="Ej. 70"></div>
+      <div class="campo"><label>Altura (cm)</label><input type="number" id="altura" placeholder="Ej. 165"></div>
+      <div class="campo"><label>Médico tratante</label><input type="text" id="doctor" placeholder="Ej. Dr. Ramírez"></div>
+    </div>
+  </div>
+
+  <div class="seccion-form">
+    <h3>Datos clínicos</h3>
+    <div class="fila">
+      <div class="campo">
+        <label>Condición especial</label>
+        <select id="condicion">
+          <option value="normal">Ninguna (adulto estándar)</option>
+          <option value="geriatrico">Geriátrico (> 70 años)</option>
+          <option value="renal">Insuficiencia renal</option>
+          <option value="epoc">Apnea del sueño / EPOC</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Vía de administración</label>
+        <select id="via">
+          <option value="iv">Intravenosa directa (IV)</option>
+          <option value="pca">Bomba PCA</option>
+          <option value="infusion">Infusión continua</option>
+        </select>
+      </div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label>Dosis prescrita (mg)</label><input type="number" id="dosis" placeholder="Ej. 5" step="0.1"></div>
+      <div class="campo"><label>Concentración del medicamento (mg/mL)</label><input type="number" id="concentracion" placeholder="Ej. 10" step="0.1"></div>
+    </div>
+  </div>
+
+  <button class="btn-validar" onclick="validar()">Validar dosis →</button>
+  <div id="resultado"></div>
+</section>
+
+<script>
+function validar() {
+  const nombre = document.getElementById('nombre').value;
+  const apellidos = document.getElementById('apellidos').value;
+  const edad = parseInt(document.getElementById('edad').value);
+  const peso = parseFloat(document.getElementById('peso').value);
+  const dosis = parseFloat(document.getElementById('dosis').value);
+  const concentracion = parseFloat(document.getElementById('concentracion').value);
+  const condicion = document.getElementById('condicion').value;
+  const via = document.getElementById('via').value;
+  const doctor = document.getElementById('doctor').value;
+  const res = document.getElementById('resultado');
+
+  if (!nombre || !peso || !dosis || !edad) {
+    res.style.display = 'block'; res.className = 'res-warn';
+    res.innerHTML = '<h3>⚠️ Datos incompletos</h3><p>Completa al menos nombre, edad, peso y dosis.</p>';
+    return;
+  }
+
+  let min = 0.05, max = 0.10, nota = '';
+  if (condicion === 'geriatrico' || condicion === 'renal') { min = 0.025; max = 0.05; nota = '<br>⚠️ <strong>Ajuste aplicado:</strong> Dosis reducida al 50% por condición del paciente.'; }
+  if (condicion === 'epoc') { nota = '<br>!!! <strong>Precaución extrema:</strong> Paciente con EPOC/apnea. Requiere monitoreo ventilatorio continuo.'; }
+  if (edad > 70 && condicion === 'normal') { min = 0.025; max = 0.05; nota = '<br>⚠️ <strong>Ajuste por edad:</strong> Paciente mayor de 70 años, rango reducido al 50%.'; }
+
+  const dosisMin = (peso * min).toFixed(2);
+  const dosisMax = (peso * max).toFixed(2);
+  const volumen = concentracion ? (dosis / concentracion).toFixed(2) : null;
+  const viaTexto = { iv: 'Intravenosa directa', pca: 'Bomba PCA', infusion: 'Infusión continua' }[via];
+
+  res.style.display = 'block';
+  if (dosis >= parseFloat(dosisMin) && dosis <= parseFloat(dosisMax)) {
+    res.className = 'res-ok';
+    res.innerHTML = `<h3>Dosis aprobada — Administración autorizada</h3>
+      <p><strong>Paciente:</strong> ${nombre} ${apellidos} &nbsp;|&nbsp; <strong>Médico:</strong> ${doctor || 'No especificado'}</p>
+      <p><strong>Edad:</strong> ${edad} años &nbsp;|&nbsp; <strong>Peso:</strong> ${peso} kg &nbsp;|&nbsp; <strong>Vía:</strong> ${viaTexto}</p>
+      <p><strong>Dosis prescrita:</strong> ${dosis} mg &nbsp;|&nbsp; <strong>Rango seguro:</strong> ${dosisMin} – ${dosisMax} mg</p>
+      ${volumen ? `<p><strong>Volumen a administrar:</strong> ${volumen} mL</p>` : ''}
+      ${nota}<br>
+      <p>✔ Monitorear frecuencia respiratoria (objetivo: &gt;12 rpm)<br>
+      ✔ Vigilar saturación de oxígeno (objetivo: &gt;95%)<br>
+      ✔ Tener naloxona disponible a pie de cama.</p>`;
+  } else {
+    const tipo = dosis < parseFloat(dosisMin) ? 'Subdosis detectada' : 'Sobredosis detectada';
+    res.className = 'res-error';
+    res.innerHTML = `<h3>🚨 ALERTA — ${tipo} — No administrar</h3>
+      <p><strong>Paciente:</strong> ${nombre} ${apellidos} &nbsp;|&nbsp; <strong>Médico:</strong> ${doctor || 'No especificado'}</p>
+      <p><strong>Edad:</strong> ${edad} años &nbsp;|&nbsp; <strong>Peso:</strong> ${peso} kg &nbsp;|&nbsp; <strong>Vía:</strong> ${viaTexto}</p>
+      <p><strong>Dosis prescrita:</strong> ${dosis} mg &nbsp;|&nbsp; <strong>Rango seguro:</strong> ${dosisMin} – ${dosisMax} mg</p>
+      ${nota}<br>
+      <p> !!! Notificar al médico tratante y corregir la prescripción antes de proceder.<br>
+       Documentar el evento en el sistema de farmacovigilancia.</p>`;
+  }
+}
+</script>
+</body>
+</html>
